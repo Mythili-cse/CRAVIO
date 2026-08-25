@@ -1,177 +1,203 @@
 import React, { useState, useEffect } from 'react';
-import { useCravioStore } from '../../store/useCravioStore';
-import { ShoppingBag, Heart, Search, User as UserIcon, Menu, X, Sparkles } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { KiraLogo } from '../common/KiraLogo';
+import { 
+  Sparkles, 
+  BookOpen, 
+  Compass, 
+  Briefcase, 
+  Award, 
+  Tag, 
+  Phone, 
+  Menu, 
+  X, 
+  FileText,
+  ChevronRight,
+  Zap
+} from 'lucide-react';
 
 interface NavbarProps {
-  currentPath: string;
-  onNavigate: (path: string) => void;
+  activeTab: string;
+  onSelectTab: (tab: string) => void;
+  onOpenEnrollment: () => void;
+  isBrochureMode: boolean;
+  onToggleBrochureMode: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
+export const Navbar: React.FC<NavbarProps> = ({
+  activeTab,
+  onSelectTab,
+  onOpenEnrollment,
+  isBrochureMode,
+  onToggleBrochureMode,
+}) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const cart = useCravioStore(s => s.cart);
-  const favoriteDishIds = useCravioStore(s => s.favoriteDishIds);
-  const toggleSearchModal = useCravioStore(s => s.toggleSearchModal);
-
-  const cartItemCount = cart.reduce((acc, item) => acc + item.quantity, 0);
-
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 20) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
-      }
+      setIsScrolled(window.scrollY > 20);
     };
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const navLinks = [
-    { label: 'Home', path: '/' },
-    { label: 'Explore', path: '/discover' },
-    { label: 'Cravings', path: '/discover?view=cravings' },
-    { label: 'Restaurants', path: '/restaurants' },
-    { label: 'Favorites', path: '/favorites' },
+  const navItems = [
+    { id: 'overview', label: 'Overview', icon: Sparkles },
+    { id: 'curriculum', label: 'What You’ll Learn', icon: BookOpen },
+    { id: 'journey', label: 'Learning Journey', icon: Compass },
+    { id: 'projects', label: 'Projects', icon: Briefcase },
+    { id: 'certificate', label: 'Certificate', icon: Award },
+    { id: 'pricing', label: 'Fee (₹309)', icon: Tag },
+    { id: 'contact', label: 'Contact', icon: Phone },
   ];
 
+  const handleNavClick = (id: string) => {
+    onSelectTab(id);
+    setMobileMenuOpen(false);
+  };
+
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
-        isScrolled
-          ? 'bg-cravio-darkBg/90 backdrop-blur-xl border-b border-white/10 py-3 shadow-2xl'
-          : 'bg-gradient-to-b from-black/80 via-black/40 to-transparent py-5'
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-        
-        {/* Brand Logo & Slogan */}
-        <div className="flex items-center gap-3 cursor-pointer" onClick={() => onNavigate('/')}>
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-cravio-accent via-amber-500 to-amber-200 flex items-center justify-center shadow-lg shadow-cravio-accent/30">
-            <span className="font-serif text-xl font-bold text-cravio-darkBg">C</span>
-          </div>
-          <div>
-            <span className="font-serif text-2xl font-bold tracking-tight text-white block leading-none">
-              CRAVIO
-            </span>
-            <span className="text-[10px] uppercase tracking-widest text-amber-200/90 font-medium hidden sm:block">
-              Discover by Craving
-            </span>
-          </div>
+    <header className={`sticky top-0 z-50 transition-all duration-300 ${
+      isScrolled 
+        ? 'bg-slate-950/90 backdrop-blur-md border-b border-amber-500/20 shadow-xl py-3' 
+        : 'bg-slate-950 border-b border-amber-500/15 py-4'
+    }`}>
+      {/* Top Notification Announcement Bar */}
+      <div className="bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 text-slate-950 text-xs font-bold py-1.5 px-4 text-center flex items-center justify-center gap-2 shadow-inner">
+        <Zap className="w-3.5 h-3.5 fill-slate-950 animate-bounce" />
+        <span>SPECIAL AI BOOTCAMP OFFER: ENROLL TODAY FOR ONLY <span className="underline font-extrabold text-slate-950">₹309 ONE-TIME PAYMENT</span>!</span>
+        <span className="hidden md:inline-block bg-slate-950 text-amber-300 text-[10px] px-2 py-0.5 rounded-full uppercase tracking-wider ml-1">Limited Seats</span>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between mt-1">
+        {/* Brand Logo */}
+        <div 
+          className="cursor-pointer transition-transform hover:scale-105"
+          onClick={() => handleNavClick('overview')}
+        >
+          <KiraLogo variant="light" size="md" />
         </div>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden md:flex items-center gap-8">
-          {navLinks.map(link => {
-            const isActive = currentPath === link.path || (link.path !== '/' && currentPath.startsWith(link.path));
-
+        <nav className="hidden lg:flex items-center gap-1 bg-slate-900/80 p-1.5 rounded-full border border-amber-500/20 backdrop-blur-md">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.id && !isBrochureMode;
             return (
               <button
-                key={link.label}
-                onClick={() => onNavigate(link.path)}
-                className={`text-xs font-semibold uppercase tracking-wider transition-all relative py-1 ${
-                  isActive ? 'text-cravio-accent font-bold' : 'text-cravio-cream/80 hover:text-white'
+                key={item.id}
+                onClick={() => handleNavClick(item.id)}
+                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 ${
+                  isActive
+                    ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-md shadow-amber-500/20 font-bold'
+                    : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
                 }`}
               >
-                {link.label}
-                {isActive && (
-                  <motion.div
-                    layoutId="activeNavIndicator"
-                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-cravio-accent rounded-full"
-                  />
-                )}
+                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-slate-950' : 'text-amber-400/80'}`} />
+                <span>{item.label}</span>
               </button>
             );
           })}
         </nav>
 
-        {/* Right Actions */}
-        <div className="flex items-center gap-3">
-          {/* AI Search Access */}
+        {/* Action Buttons */}
+        <div className="hidden sm:flex items-center gap-3">
+          {/* Brochure View Switcher Button */}
           <button
-            onClick={() => toggleSearchModal(true)}
-            className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-all border border-white/15 flex items-center gap-2"
-            title="Search AI Cravings"
+            onClick={onToggleBrochureMode}
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all ${
+              isBrochureMode 
+                ? 'bg-indigo-600 text-white border-indigo-400 shadow-lg shadow-indigo-500/30'
+                : 'bg-slate-900 text-amber-300 border-amber-500/30 hover:border-amber-400 hover:bg-slate-800'
+            }`}
           >
-            <Sparkles className="w-4 h-4 text-amber-400" />
-            <span className="text-xs font-semibold hidden lg:inline">Ask AI</span>
+            <FileText className="w-4 h-4 text-amber-400" />
+            <span>{isBrochureMode ? 'Web App View' : 'Brochure View'}</span>
           </button>
 
-          {/* Favorites */}
+          {/* Main CTA Button: Enroll Now */}
           <button
-            onClick={() => onNavigate('/favorites')}
-            className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-all relative border border-white/15"
-            title="Favorites"
+            onClick={onOpenEnrollment}
+            className="group relative overflow-hidden flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-500 text-slate-950 shadow-lg shadow-amber-500/25 hover:shadow-amber-500/40 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
           >
-            <Heart className="w-4 h-4" />
-            {favoriteDishIds.length > 0 && (
-              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-cravio-accent text-[10px] font-bold text-white flex items-center justify-center">
-                {favoriteDishIds.length}
-              </span>
-            )}
-          </button>
-
-          {/* Cart Drawer Button */}
-          <button
-            onClick={() => onNavigate('/cart')}
-            className="px-4 py-2.5 rounded-full bg-cravio-accent hover:bg-cravio-accentHover text-white font-bold text-xs uppercase tracking-wider flex items-center gap-2 shadow-lg shadow-cravio-accent/30 transition-transform active:scale-95"
-          >
-            <ShoppingBag className="w-4 h-4" />
-            <span className="hidden sm:inline">Basket</span>
-            {cartItemCount > 0 && (
-              <span className="px-1.5 py-0.5 rounded-full bg-white text-cravio-darkBg text-[10px] font-extrabold">
-                {cartItemCount}
-              </span>
-            )}
-          </button>
-
-          {/* Profile */}
-          <button
-            onClick={() => onNavigate('/profile')}
-            className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-all border border-white/15 hidden sm:flex"
-            title="Profile"
-          >
-            <UserIcon className="w-4 h-4" />
-          </button>
-
-          {/* Mobile Hamburger */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2.5 rounded-full bg-white/10 text-white md:hidden"
-          >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            <span className="relative z-10 flex items-center gap-1.5">
+              <span>ENROLL NOW</span>
+              <span className="bg-slate-950 text-amber-300 text-[10px] px-1.5 py-0.5 rounded font-extrabold">₹309</span>
+            </span>
+            <ChevronRight className="w-4 h-4 relative z-10 group-hover:translate-x-1 transition-transform" />
           </button>
         </div>
 
+        {/* Mobile Hamburger Menu Toggle */}
+        <div className="flex items-center gap-2 lg:hidden">
+          <button
+            onClick={onOpenEnrollment}
+            className="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-bold text-xs shadow"
+          >
+            ₹309 ENROLL
+          </button>
+
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="p-2 rounded-xl bg-slate-900 border border-amber-500/30 text-amber-400 focus:outline-none"
+          >
+            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
+        </div>
       </div>
 
-      {/* Mobile Slide-down Menu */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-cravio-darkBg/95 border-b border-white/10 px-4 py-6 space-y-4"
-          >
-            {navLinks.map(link => (
+      {/* Mobile Navigation Drawer */}
+      {mobileMenuOpen && (
+        <div className="lg:hidden fixed inset-x-0 top-[88px] bg-slate-950/95 backdrop-blur-xl border-b border-amber-500/30 shadow-2xl p-6 transition-all">
+          <div className="flex flex-col gap-3">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTab === item.id && !isBrochureMode;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => handleNavClick(item.id)}
+                  className={`flex items-center justify-between p-3 rounded-xl text-sm font-semibold transition-all ${
+                    isActive
+                      ? 'bg-amber-400 text-slate-950 font-bold'
+                      : 'text-slate-200 bg-slate-900/60 border border-slate-800'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <Icon className={`w-4 h-4 ${isActive ? 'text-slate-950' : 'text-amber-400'}`} />
+                    <span>{item.label}</span>
+                  </div>
+                  <ChevronRight className="w-4 h-4 opacity-70" />
+                </button>
+              );
+            })}
+
+            <div className="pt-3 border-t border-slate-800 flex flex-col gap-3">
               <button
-                key={link.label}
                 onClick={() => {
-                  onNavigate(link.path);
+                  onToggleBrochureMode();
                   setMobileMenuOpen(false);
                 }}
-                className="block w-full text-left py-2 text-sm font-semibold uppercase tracking-wider text-white hover:text-cravio-accent"
+                className="flex items-center justify-center gap-2 p-3 rounded-xl bg-slate-900 border border-amber-500/30 text-amber-300 font-semibold text-sm"
               >
-                {link.label}
+                <FileText className="w-4 h-4" />
+                <span>{isBrochureMode ? 'Switch to Interactive Web View' : 'Switch to Printable Brochure View'}</span>
               </button>
-            ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
+
+              <button
+                onClick={() => {
+                  onOpenEnrollment();
+                  setMobileMenuOpen(false);
+                }}
+                className="flex items-center justify-center gap-2 p-3.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 font-extrabold text-sm shadow-xl shadow-amber-500/30"
+              >
+                <span>ENROLL NOW FOR ₹309</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </header>
   );
 };

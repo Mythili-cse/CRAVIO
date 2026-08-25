@@ -1,110 +1,135 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
-import { CartDrawer } from './components/layout/CartDrawer';
-import { DishDetailModal } from './components/modals/DishDetailModal';
-import { OrderTrackerModal } from './components/modals/OrderTrackerModal';
-import { QuickSearchModal } from './components/modals/QuickSearchModal';
-import { Toast } from './components/common/Toast';
-
-import { HomePage } from './pages/HomePage';
-import { DiscoverPage } from './pages/DiscoverPage';
-import { RestaurantsPage } from './pages/RestaurantsPage';
-import { RestaurantDetailPage } from './pages/RestaurantDetailPage';
-import { FavoritesPage } from './pages/FavoritesPage';
-import { CartPage } from './pages/CartPage';
-import { CheckoutPage } from './pages/CheckoutPage';
-import { ProfilePage } from './pages/ProfilePage';
+import { HeroSection } from './components/home/HeroSection';
+import { CurriculumSection } from './components/home/CurriculumSection';
+import { BenefitsSection } from './components/home/BenefitsSection';
+import { JourneyRoadmap } from './components/home/JourneyRoadmap';
+import { ProjectsShowcase } from './components/home/ProjectsShowcase';
+import { CertificatePreview } from './components/home/CertificatePreview';
+import { ContactSection } from './components/home/ContactSection';
+import { BrochureView } from './components/home/BrochureView';
+import { EnrollmentModal } from './components/modals/EnrollmentModal';
 
 export const App: React.FC = () => {
-  const [currentPath, setCurrentPath] = useState<string>('/');
+  const [activeTab, setActiveTab] = useState<string>('overview');
+  const [isBrochureMode, setIsBrochureMode] = useState<boolean>(false);
+  const [isEnrollmentOpen, setIsEnrollmentOpen] = useState<boolean>(false);
 
-  // Scroll to top on navigation
-  const handleNavigate = (path: string) => {
-    setCurrentPath(path);
+  const handleSelectTab = (tab: string) => {
+    setActiveTab(tab);
+    if (isBrochureMode) {
+      setIsBrochureMode(false);
+    }
+    const element = document.getElementById(tab);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const handleToggleBrochureMode = () => {
+    setIsBrochureMode(!isBrochureMode);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  useEffect(() => {
-    const handlePopState = () => {
-      setCurrentPath(window.location.pathname);
-    };
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
-
-  // Parse path & params
-  const renderCurrentPage = () => {
-    if (currentPath === '/') {
-      return <HomePage onNavigate={handleNavigate} />;
-    }
-
-    if (currentPath.startsWith('/discover')) {
-      const urlParams = new URLSearchParams(currentPath.split('?')[1] || '');
-      const craving = urlParams.get('craving');
-      const occasion = urlParams.get('occasion');
-      return <DiscoverPage onNavigate={handleNavigate} urlCraving={craving} urlOccasion={occasion} />;
-    }
-
-    if (currentPath === '/smart-ai') {
-      return (
-        <div className="pt-24 bg-cravio-darkBg min-h-screen">
-          <HomePage onNavigate={handleNavigate} />
-        </div>
-      );
-    }
-
-    if (currentPath === '/restaurants') {
-      return <RestaurantsPage onNavigate={handleNavigate} />;
-    }
-
-    if (currentPath.startsWith('/restaurants/')) {
-      const restId = currentPath.replace('/restaurants/', '');
-      return <RestaurantDetailPage restaurantId={restId} onNavigate={handleNavigate} />;
-    }
-
-    if (currentPath === '/favorites') {
-      return <FavoritesPage onNavigate={handleNavigate} />;
-    }
-
-    if (currentPath === '/cart') {
-      return <CartPage onNavigate={handleNavigate} />;
-    }
-
-    if (currentPath === '/checkout') {
-      return <CheckoutPage onNavigate={handleNavigate} />;
-    }
-
-    if (currentPath === '/profile') {
-      return <ProfilePage onNavigate={handleNavigate} />;
-    }
-
-    return <HomePage onNavigate={handleNavigate} />;
-  };
-
   return (
-    <div className="min-h-screen bg-cravio-bg text-cravio-charcoal font-sans flex flex-col justify-between relative selection:bg-cravio-accent selection:text-white">
-      {/* Translucent Navbar */}
-      <Navbar currentPath={currentPath} onNavigate={handleNavigate} />
+    <div className="min-h-screen bg-slate-950 text-white font-sans flex flex-col justify-between selection:bg-amber-400 selection:text-slate-950 relative">
+      {/* Top Navbar */}
+      <Navbar
+        activeTab={activeTab}
+        onSelectTab={handleSelectTab}
+        onOpenEnrollment={() => setIsEnrollmentOpen(true)}
+        isBrochureMode={isBrochureMode}
+        onToggleBrochureMode={handleToggleBrochureMode}
+      />
 
-      {/* Main Page Area */}
+      {/* Main Content Area */}
       <main className="flex-1">
-        {renderCurrentPage()}
+        {isBrochureMode ? (
+          <BrochureView
+            onOpenEnrollment={() => setIsEnrollmentOpen(true)}
+            onToggleBrochureMode={handleToggleBrochureMode}
+          />
+        ) : (
+          <div className="space-y-0">
+            {/* Overview / Hero Page */}
+            <div id="overview">
+              <HeroSection
+                onOpenEnrollment={() => setIsEnrollmentOpen(true)}
+                onSelectTab={handleSelectTab}
+                onToggleBrochureMode={handleToggleBrochureMode}
+              />
+            </div>
+
+            {/* Curriculum Breakdown */}
+            <div id="curriculum">
+              <CurriculumSection onOpenEnrollment={() => setIsEnrollmentOpen(true)} />
+            </div>
+
+            {/* Key Benefits */}
+            <div id="benefits">
+              <BenefitsSection onOpenEnrollment={() => setIsEnrollmentOpen(true)} />
+            </div>
+
+            {/* Learning Journey Roadmap */}
+            <div id="journey">
+              <JourneyRoadmap onOpenEnrollment={() => setIsEnrollmentOpen(true)} />
+            </div>
+
+            {/* Capstone Projects Showcase */}
+            <div id="projects">
+              <ProjectsShowcase onOpenEnrollment={() => setIsEnrollmentOpen(true)} />
+            </div>
+
+            {/* Certificate Preview */}
+            <div id="certificate">
+              <CertificatePreview onOpenEnrollment={() => setIsEnrollmentOpen(true)} />
+            </div>
+
+            {/* Pricing anchor */}
+            <div id="pricing">
+              <div className="py-12 bg-slate-950 border-t border-b border-amber-500/20 text-center">
+                <div className="max-w-4xl mx-auto px-4 space-y-4">
+                  <span className="text-xs font-mono font-bold text-amber-400 uppercase tracking-widest bg-slate-900 border border-amber-500/30 px-3 py-1 rounded-full">
+                    SPECIAL FEE OFFER
+                  </span>
+                  <h2 className="text-3xl font-display font-extrabold text-white">
+                    Unlock All 6 Modules & 4 Projects for <span className="gold-text">₹309</span>
+                  </h2>
+                  <p className="text-slate-300 text-sm">
+                    One-time payment • Lifetime access • Verified Certificate • Discord Community
+                  </p>
+                  <button
+                    onClick={() => setIsEnrollmentOpen(true)}
+                    className="px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 font-extrabold text-base shadow-xl shadow-amber-500/25 hover:scale-105 transition-transform"
+                  >
+                    RESERVE YOUR SEAT NOW FOR ₹309
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Contact & FAQs */}
+            <div id="contact">
+              <ContactSection onOpenEnrollment={() => setIsEnrollmentOpen(true)} />
+            </div>
+          </div>
+        )}
       </main>
 
-      {/* Editorial Footer */}
-      <Footer onNavigate={handleNavigate} />
+      {/* Global Footer */}
+      <Footer
+        onSelectTab={handleSelectTab}
+        onOpenEnrollment={() => setIsEnrollmentOpen(true)}
+      />
 
-      {/* Slide-out Shopping Cart */}
-      <CartDrawer onNavigate={handleNavigate} />
-
-      {/* Modals & Overlays */}
-      <DishDetailModal />
-      <OrderTrackerModal />
-      <QuickSearchModal onNavigate={handleNavigate} />
-
-      {/* Global Toast Notification */}
-      <Toast />
+      {/* Enrollment Checkout Modal */}
+      <EnrollmentModal
+        isOpen={isEnrollmentOpen}
+        onClose={() => setIsEnrollmentOpen(false)}
+      />
     </div>
   );
 };
