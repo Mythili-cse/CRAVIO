@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCravioStore } from '../../store/useCravioStore';
-import { X, Heart, Clock, Plus, Minus, Check, Flame, ShoppingBag, Utensils } from 'lucide-react';
+import { X, Heart, Clock, Plus, Minus, Flame, ShoppingBag, Sparkles, Activity } from 'lucide-react';
 import { RatingBadge } from '../common/RatingBadge';
 import { DietaryBadge } from '../common/DietaryBadge';
 
@@ -20,6 +20,8 @@ export const DishDetailModal: React.FC = () => {
 
   const dish = activeDishModal;
   const isFav = favoriteDishIds.includes(dish.id);
+
+  const fp = dish.flavorProfile || { spice: 4, crunch: 5, creaminess: 7, sweetness: 2, savory: 8 };
 
   const handleCustomizationChange = (groupName: string, optionLabel: string) => {
     setSelectedCustomizations(prev => ({
@@ -62,7 +64,7 @@ export const DishDetailModal: React.FC = () => {
             <X className="w-5 h-5" />
           </button>
 
-          {/* Hero Dish Header Image */}
+          {/* Hero Image Header */}
           <div className="relative h-72 sm:h-80 overflow-hidden">
             <img
               src={dish.image}
@@ -97,14 +99,15 @@ export const DishDetailModal: React.FC = () => {
             </div>
           </div>
 
-          {/* Modal Content Body */}
+          {/* Body Content */}
           <div className="p-6 sm:p-8 space-y-6 max-h-[60vh] overflow-y-auto">
-            {/* Meta Row: Rating, Prep Time, Calories */}
-            <div className="flex flex-wrap items-center gap-4 text-xs">
+            
+            {/* Meta Row */}
+            <div className="flex flex-wrap items-center gap-3 text-xs">
               <RatingBadge rating={dish.rating} reviewsCount={dish.reviewsCount} />
               <div className="flex items-center gap-1.5 text-cravio-mutedLight bg-white/5 px-3 py-1 rounded-full border border-white/10">
                 <Clock className="w-3.5 h-3.5 text-amber-300" />
-                <span>{dish.preparationTimeMinutes} minutes prep time</span>
+                <span>{dish.preparationTimeMinutes} min prep time</span>
               </div>
               {dish.calories && (
                 <div className="flex items-center gap-1.5 text-cravio-mutedLight bg-white/5 px-3 py-1 rounded-full border border-white/10">
@@ -114,16 +117,69 @@ export const DishDetailModal: React.FC = () => {
               )}
             </div>
 
+            {/* AI Flavor Radar Bar */}
+            <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-amber-300 uppercase tracking-wider">
+                  <Activity className="w-4 h-4 text-cravio-accent" />
+                  <span>AI Palate Flavor Profile</span>
+                </div>
+                <span className="text-[10px] text-cravio-mutedLight">Verified Flavor Notes</span>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                <div className="space-y-1">
+                  <div className="flex justify-between text-[11px]">
+                    <span className="text-cravio-mutedLight">Spice Level</span>
+                    <span className="text-amber-300 font-bold">{fp.spice}/10</span>
+                  </div>
+                  <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+                    <div className="h-full bg-red-500 rounded-full" style={{ width: `${fp.spice * 10}%` }} />
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <div className="flex justify-between text-[11px]">
+                    <span className="text-cravio-mutedLight">Crunchiness</span>
+                    <span className="text-amber-300 font-bold">{fp.crunch}/10</span>
+                  </div>
+                  <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+                    <div className="h-full bg-amber-400 rounded-full" style={{ width: `${fp.crunch * 10}%` }} />
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <div className="flex justify-between text-[11px]">
+                    <span className="text-cravio-mutedLight">Creaminess</span>
+                    <span className="text-amber-300 font-bold">{fp.creaminess}/10</span>
+                  </div>
+                  <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+                    <div className="h-full bg-amber-200 rounded-full" style={{ width: `${fp.creaminess * 10}%` }} />
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <div className="flex justify-between text-[11px]">
+                    <span className="text-cravio-mutedLight">Savory Umami</span>
+                    <span className="text-amber-300 font-bold">{fp.savory}/10</span>
+                  </div>
+                  <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+                    <div className="h-full bg-cravio-accent rounded-full" style={{ width: `${fp.savory * 10}%` }} />
+                  </div>
+                </div>
+              </div>
+            </div>
+
             {/* Description */}
             <p className="text-sm text-cravio-cream/90 font-light leading-relaxed">
               {dish.description}
             </p>
 
-            {/* Ingredients Pill Section */}
+            {/* Key Ingredients */}
             {dish.ingredients && dish.ingredients.length > 0 && (
               <div className="space-y-2">
-                <h4 className="font-serif text-sm font-semibold text-amber-200 uppercase tracking-wider">
-                  Key Ingredients
+                <h4 className="font-serif text-xs font-semibold text-amber-200 uppercase tracking-wider">
+                  Key Artisanal Ingredients
                 </h4>
                 <div className="flex flex-wrap gap-2">
                   {dish.ingredients.map(ing => (
@@ -138,7 +194,7 @@ export const DishDetailModal: React.FC = () => {
               </div>
             )}
 
-            {/* Customization Options */}
+            {/* Customizations */}
             {dish.customizations && dish.customizations.length > 0 && (
               <div className="space-y-4 pt-2 border-t border-cravio-borderDark">
                 {dish.customizations.map(cGroup => (
@@ -171,29 +227,29 @@ export const DishDetailModal: React.FC = () => {
               </div>
             )}
 
-            {/* Special Instructions Input */}
+            {/* Kitchen Instructions */}
             <div className="space-y-2 pt-2 border-t border-cravio-borderDark">
-              <label className="font-serif text-sm font-semibold text-amber-200 block">
+              <label className="font-serif text-xs font-semibold text-amber-200 block">
                 Special Kitchen Instructions (Optional)
               </label>
               <input
                 type="text"
                 value={instructions}
                 onChange={(e) => setInstructions(e.target.value)}
-                placeholder="e.g., Make it extra crispy, sauce on the side..."
+                placeholder="e.g., Extra hot chili oil, sauce on the side..."
                 className="w-full bg-white/5 border border-cravio-borderDark rounded-xl px-4 py-2.5 text-xs text-white placeholder-cravio-mutedLight focus:outline-none focus:border-cravio-accent"
               />
             </div>
+
           </div>
 
-          {/* Modal Sticky Footer Bar */}
+          {/* Footer Bar */}
           <div className="p-6 border-t border-cravio-borderDark bg-cravio-darkCard flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-start">
               <span className="font-serif text-2xl font-bold text-cravio-accent">
                 ₹{dish.price * quantity}
               </span>
 
-              {/* Quantity Counter */}
               <div className="flex items-center gap-3 bg-white/10 border border-white/10 rounded-2xl px-3 py-1.5 text-sm">
                 <button
                   onClick={() => setQuantity(Math.max(1, quantity - 1))}

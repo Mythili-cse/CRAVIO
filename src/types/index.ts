@@ -1,3 +1,11 @@
+export interface FlavorProfile {
+  spice: number; // 0-10
+  crunch: number; // 0-10
+  creaminess: number; // 0-10
+  sweetness: number; // 0-10
+  savory: number; // 0-10
+}
+
 export interface Dish {
   id: string;
   restaurantId: string;
@@ -24,8 +32,12 @@ export interface Dish {
   }[];
   trending?: boolean;
   featured?: boolean;
-  cravingTags: string[]; // e.g. ["Spicy", "Cheesy", "Comfort Food"]
+  isHiddenGem?: boolean;
+  cravingTags: string[]; // e.g. ["Spicy", "Cheesy", "Comfort Food", "Crispy", "Late Night"]
   cuisine: string;
+  flavorProfile?: FlavorProfile;
+  matchScore?: number; // Calculated dynamic match %
+  matchReason?: string; // AI explanation
 }
 
 export interface Restaurant {
@@ -45,6 +57,7 @@ export interface Restaurant {
   isOpen: boolean;
   featured: boolean;
   trending: boolean;
+  isHiddenGem?: boolean;
   coverImage: string;
   logoImage?: string;
   galleryImages: string[];
@@ -62,6 +75,7 @@ export interface CravingCategory {
   subtitle: string;
   image: string;
   bgGradient: string;
+  synonyms: string[];
 }
 
 export interface Occasion {
@@ -88,7 +102,7 @@ export interface CartItem {
   id: string;
   dish: Dish;
   quantity: number;
-  selectedCustomizations: Record<string, string>; // e.g. { "Spice Level": "Extra Hot" }
+  selectedCustomizations: Record<string, string>;
   itemTotal: number;
   instructions?: string;
 }
@@ -101,7 +115,7 @@ export interface User {
   avatar: string;
   addresses: {
     id: string;
-    label: string; // e.g. "Home", "Office"
+    label: string;
     street: string;
     city: string;
     isDefault: boolean;
@@ -147,10 +161,11 @@ export interface RecommendationRequest {
   cuisine: string;
   budget: string;
   diet: string;
+  promptQuery?: string;
 }
 
 export interface RecommendationMatch {
   dish: Dish;
-  matchScore: number; // e.g. 96
+  matchScore: number;
   matchReason: string;
 }

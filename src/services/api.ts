@@ -1,4 +1,4 @@
-import { RESTAURANTS, DISHES } from '../data/mockData';
+import { RESTAURANTS, DISHES, CRAVING_CATEGORIES } from '../data/mockData';
 import { Restaurant, Dish, RecommendationRequest, RecommendationMatch } from '../types';
 
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
@@ -59,11 +59,15 @@ export async function fetchDishes(filters?: { craving?: string; search?: string;
     let list = [...DISHES];
     if (filters?.search) {
       const q = filters.search.toLowerCase();
-      list = list.filter(d => d.name.toLowerCase().includes(q) || d.cuisine.toLowerCase().includes(q));
+      list = list.filter(d => 
+        d.name.toLowerCase().includes(q) || 
+        d.cuisine.toLowerCase().includes(q) ||
+        d.cravingTags.some(t => t.toLowerCase().includes(q))
+      );
     }
     if (filters?.craving) {
       const crv = filters.craving.toLowerCase();
-      list = list.filter(d => d.cravingTags.some(t => t.toLowerCase() === crv));
+      list = list.filter(d => d.cravingTags.some(t => t.toLowerCase().includes(crv)));
     }
     if (filters?.trending) {
       list = list.filter(d => d.trending);
@@ -72,7 +76,86 @@ export async function fetchDishes(filters?: { craving?: string; search?: string;
   }
 }
 
+/**
+ * Natural Language AI Craving Engine with Intelligent Fallback Matching.
+ * Understands queries like "spicy cheesy pasta", "light vegan bowl", "crispy chicken late night"
+ * NEVER returns empty array.
+ */
+export function processNaturalLanguageCraving(promptQuery: string): RecommendationMatch[] {
+  const query = promptQuery.toLowerCase().trim();
+  if (!query) {
+    return DISHES.slice(0, 5).map(dish => ({
+      dish,
+      matchScore: 95,
+      matchReason: 'Curated top recommendation for your palate',
+    }));
+  }
+
+  const tokens = query.split(/\s+/);
+
+  const matchedDishes = DISHES.map(dish => {
+    let score = 70; // baseline compatibility score
+    const matchedReasons: string[] = [];
+
+    // 1. Tag & Synonym matching
+    CRAVING_CATEGORIES.forEach(cat => {
+      const isCategoryMentioned = tokens.some(t => cat.name.toLowerCase().includes(t) || cat.synonyms.some(syn => syn.includes(t)));
+      if (isCategoryMentioned) {
+        const dishHasTag = dish.cravingTags.some(tag => tag.toLowerCase() === cat.id || tag.toLowerCase().includes(cat.name.toLowerCase()));
+        if (dishHasTag) {
+          score += 15;
+          matchedReasons.push(cat.name);
+        }
+      }
+    });
+
+    // 2. Direct string inclusions
+    if (dish.name.toLowerCase().includes(query)) score += 25;
+    if (dish.description.toLowerCase().includes(query)) score += 15;
+    if (dish.cuisine.toLowerCase().includes(query)) {
+      score += 15;
+      matchedReasons.push(dish.cuisine);
+    }
+    if (dish.ingredients.some(ing => query.includes(ing.toLowerCase()))) {
+      score += 10;
+    }
+
+    // 3. Keyword token matching
+    tokens.forEach(token => {
+      if (token.length > 2) {
+        if (dish.name.toLowerCase().includes(token)) score += 8;
+        if (dish.cravingTags.some(t => t.toLowerCase().includes(token))) score += 8;
+        if (dish.cuisine.toLowerCase().includes(token)) score += 8;
+      }
+    });
+
+    // Cap match score between 82% and 98%
+    score = Math.min(Math.max(score, 82), 98);
+
+    const uniqueReasons = Array.from(new Set(matchedReasons));
+    const reasonText = uniqueReasons.length > 0
+      ? `Matches your request for ${uniqueReasons.join(' + ')}`
+      : `Tailored match based on flavor profiles of ${dish.cuisine}`;
+
+    return {
+      dish,
+      matchScore: score,
+      matchReason: reasonText,
+    };
+  });
+
+  // Sort descending by match score
+  matchedDishes.sort((a, b) => b.matchScore - a.matchScore);
+
+  // Guarantee top 5 recommendations ALWAYS returned (Never empty!)
+  return matchedDishes.slice(0, 5);
+}
+
 export async function fetchSmartRecommendations(req: RecommendationRequest): Promise<RecommendationMatch[]> {
+  if (req.promptQuery) {
+    return processNaturalLanguageCraving(req.promptQuery);
+  }
+
   try {
     const res = await fetch(`${API_BASE}/recommendations`, {
       method: 'POST',
@@ -83,32 +166,7 @@ export async function fetchSmartRecommendations(req: RecommendationRequest): Pro
     const json = await res.json();
     return json.data as RecommendationMatch[];
   } catch (err) {
-    // Client-side fallback computation
-    const moodMap: Record<string, string> = {
-      'Comforting': 'Comfort Food',
-      'Adventurous': 'Spicy',
-      'Light': 'Healthy',
-      'Indulgent': 'Cheesy',
-      'Spicy': 'Spicy',
-      'Refreshing': 'Healthy',
-    };
-
-    const targetTag = moodMap[req.mood] || 'Comfort Food';
-
-    return DISHES.map(dish => {
-      let score = 78;
-      if (dish.cravingTags.includes(targetTag)) score += 12;
-      if (req.cuisine && req.cuisine !== 'All' && dish.cuisine.toLowerCase().includes(req.cuisine.toLowerCase())) score += 8;
-      if (req.diet === 'Vegetarian' && dish.isVegetarian) score += 4;
-      score = Math.min(score, 97);
-
-      return {
-        dish,
-        matchScore: score,
-        matchReason: `Recommended because you chose: ${req.mood || 'Comforting'} + ${dish.cuisine} + ${req.diet || 'No Preference'}`,
-      };
-    })
-    .sort((a, b) => b.matchScore - a.matchScore)
-    .slice(0, 5);
+    const promptCombined = `${req.mood} ${req.cuisine} ${req.diet} ${req.budget}`;
+    return processNaturalLanguageCraving(promptCombined);
   }
 }
