@@ -15,7 +15,6 @@ export async function fetchRestaurants(filters?: { search?: string; cuisine?: st
     const json = await res.json();
     return json.data as Restaurant[];
   } catch (err) {
-    // Fallback to local dataset
     let list = [...RESTAURANTS];
     if (filters?.search) {
       const q = filters.search.toLowerCase();
@@ -77,9 +76,9 @@ export async function fetchDishes(filters?: { craving?: string; search?: string;
 }
 
 /**
- * Natural Language AI Craving Engine with Intelligent Fallback Matching.
- * Understands queries like "spicy cheesy pasta", "light vegan bowl", "crispy chicken late night"
- * NEVER returns empty array.
+ * Enhanced Natural Language AI Craving Engine
+ * Parses natural queries, extracts budget limits (e.g. "under ₹300"), handles combined cravings (e.g. "spicy and crispy"),
+ * and guarantees 0 empty results with intelligent fallback recommendations.
  */
 export function processNaturalLanguageCraving(promptQuery: string): RecommendationMatch[] {
   const query = promptQuery.toLowerCase().trim();
@@ -91,60 +90,117 @@ export function processNaturalLanguageCraving(promptQuery: string): Recommendati
     }));
   }
 
-  const tokens = query.split(/\s+/);
+  // 1. Extract Price Constraint (e.g. "under ₹300", "under 300", "below 300", "under 400")
+  let maxPriceConstraint: number | null = null;
+  const priceMatch = query.match(/(?:under|below|less than|max)\s*(?:₹|rs\.?|inr)?\s*(\d+)/i) || query.match(/(?:₹|rs\.?)\s*(\d+)/i);
+  if (priceMatch && priceMatch[1]) {
+    const parsedPrice = parseInt(priceMatch[1], 10);
+    if (!isNaN(parsedPrice) && parsedPrice > 50) {
+      maxPriceConstraint = parsedPrice;
+    }
+  }
+
+  const tokens = query.split(/[\s,+.&]+/);
+
+  // 2. Multi-Craving Category Mappings
+  const categoryKeywords: Record<string, string[]> = {
+    'Spicy': ['spicy', 'hot', 'fiery', 'chili', 'chilli', 'pepper', 'schezwan', 'angara', 'tikka', 'peri', 'masala'],
+    'Cheesy': ['cheesy', 'cheese', 'melted', 'gooey', 'burrata', 'mozzarella', 'fontina', 'parmesan', 'queso', 'pizza'],
+    'Crispy': ['crispy', 'crunchy', 'fried', 'wings', 'tempura', 'breaded', 'crust'],
+    'Sweet': ['sweet', 'dessert', 'cake', 'macaron', 'chocolate', 'tart', 'pastry', 'sugar', 'bakery'],
+    'Healthy': ['healthy', 'clean', 'vegan', 'salad', 'green', 'avocado', 'grain', 'light', 'protein'],
+    'Comfort': ['comfort', 'warm', 'soup', 'stew', 'dal', 'butter chicken', 'biryani', 'homestyle'],
+    'Late Night': ['late night', 'midnight', 'ramen', 'sliders', 'night', 'afterhours'],
+    'Date Night': ['date night', 'date', 'romantic', 'couple', 'fine dining', 'truffle', 'wine'],
+    'Biryani': ['biryani', 'rice', 'mutton biryani', 'chicken biryani'],
+    'Pizza': ['pizza', 'margherita', 'woodfired', 'crust'],
+    'Chicken': ['chicken', 'wings', 'tikka', 'schezwan chicken']
+  };
+
+  // Determine which categories are present in the query
+  const activePromptCategories: string[] = [];
+  Object.entries(categoryKeywords).forEach(([catName, keywords]) => {
+    if (keywords.some(kw => query.includes(kw))) {
+      activePromptCategories.push(catName);
+    }
+  });
 
   const matchedDishes = DISHES.map(dish => {
     let score = 70; // baseline compatibility score
     const matchedReasons: string[] = [];
+    let isPriceMatch = true;
 
-    // 1. Tag & Synonym matching
-    CRAVING_CATEGORIES.forEach(cat => {
-      const isCategoryMentioned = tokens.some(t => cat.name.toLowerCase().includes(t) || cat.synonyms.some(syn => syn.includes(t)));
-      if (isCategoryMentioned) {
-        const dishHasTag = dish.cravingTags.some(tag => tag.toLowerCase() === cat.id || tag.toLowerCase().includes(cat.name.toLowerCase()));
-        if (dishHasTag) {
-          score += 15;
-          matchedReasons.push(cat.name);
-        }
+    // Price Filtering & Scoring
+    if (maxPriceConstraint !== null) {
+      if (dish.price <= maxPriceConstraint) {
+        score += 25;
+        matchedReasons.push(`Under ₹${maxPriceConstraint}`);
+      } else {
+        score -= 40; // penalize over-budget items
+        isPriceMatch = false;
+      }
+    }
+
+    // Category & Tag Scoring
+    let matchedCategoryCount = 0;
+    activePromptCategories.forEach(catName => {
+      const keywords = categoryKeywords[catName];
+      const hasCategoryInDish = dish.cravingTags.some(tag => tag.toLowerCase().includes(catName.toLowerCase()) || keywords.some(kw => tag.toLowerCase().includes(kw))) ||
+        keywords.some(kw => dish.name.toLowerCase().includes(kw) || dish.cuisine.toLowerCase().includes(kw));
+
+      if (hasCategoryInDish) {
+        matchedCategoryCount++;
+        score += 15;
+        matchedReasons.push(catName);
       }
     });
 
-    // 2. Direct string inclusions
+    // Multi-Craving Combination Bonus (e.g. "Spicy + Crispy")
+    if (activePromptCategories.length > 1 && matchedCategoryCount >= 2) {
+      score += 20;
+    }
+
+    // Direct String Match
     if (dish.name.toLowerCase().includes(query)) score += 25;
-    if (dish.description.toLowerCase().includes(query)) score += 15;
     if (dish.cuisine.toLowerCase().includes(query)) {
       score += 15;
       matchedReasons.push(dish.cuisine);
     }
-    if (dish.ingredients.some(ing => query.includes(ing.toLowerCase()))) {
-      score += 10;
-    }
 
-    // 3. Keyword token matching
+    // Token Keyword Checks
     tokens.forEach(token => {
       if (token.length > 2) {
         if (dish.name.toLowerCase().includes(token)) score += 8;
         if (dish.cravingTags.some(t => t.toLowerCase().includes(token))) score += 8;
-        if (dish.cuisine.toLowerCase().includes(token)) score += 8;
       }
     });
 
-    // Cap match score between 82% and 98%
+    // Normalize match score between 82% and 98%
     score = Math.min(Math.max(score, 82), 98);
 
     const uniqueReasons = Array.from(new Set(matchedReasons));
-    const reasonText = uniqueReasons.length > 0
-      ? `Matches your request for ${uniqueReasons.join(' + ')}`
+    let reasonText = uniqueReasons.length > 0
+      ? `${uniqueReasons.slice(0, 3).join(' + ')} match · Highly rated`
       : `Tailored match based on flavor profiles of ${dish.cuisine}`;
 
     return {
       dish,
       matchScore: score,
       matchReason: reasonText,
+      isPriceMatch,
     };
   });
 
-  // Sort descending by match score
+  // If a max price constraint exists, prioritize dishes that fit budget
+  if (maxPriceConstraint !== null) {
+    const budgetDishes = matchedDishes.filter(m => m.dish.price <= maxPriceConstraint!);
+    if (budgetDishes.length > 0) {
+      budgetDishes.sort((a, b) => b.matchScore - a.matchScore);
+      return budgetDishes.slice(0, 5);
+    }
+  }
+
+  // General Sort descending by match score
   matchedDishes.sort((a, b) => b.matchScore - a.matchScore);
 
   // Guarantee top 5 recommendations ALWAYS returned (Never empty!)

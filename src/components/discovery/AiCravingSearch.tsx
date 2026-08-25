@@ -142,6 +142,9 @@ export const AiCravingSearch: React.FC<AiCravingSearchProps> = ({ onNavigate }) 
                     <img
                       src={match.dish.image}
                       alt={match.dish.name}
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80';
+                      }}
                       className="w-20 h-20 rounded-xl object-cover shrink-0 cursor-pointer"
                       onClick={() => openDishModal(match.dish)}
                     />
