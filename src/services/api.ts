@@ -1,7 +1,7 @@
 import { RESTAURANTS, DISHES, CRAVING_CATEGORIES } from '../data/mockData';
 import { Restaurant, Dish, RecommendationRequest, RecommendationMatch } from '../types';
 
-const API_BASE = import.meta.env.VITE_API_URL || '/api';
+const API_BASE = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) || '/api';
 
 export async function fetchRestaurants(filters?: { search?: string; cuisine?: string; featured?: boolean }) {
   try {

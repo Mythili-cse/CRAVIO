@@ -1,35 +1,37 @@
 import React, { useState } from 'react';
+import { Sparkles, ArrowRight, Compass } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { Search, Compass, Store, ChevronDown, Sparkles } from 'lucide-react';
-import { useCravioStore } from '../../store/useCravioStore';
+import { CravingChips } from '../discovery/CravingChips';
 
 interface CinematicHeroProps {
   onNavigate: (path: string) => void;
 }
 
 export const CinematicHero: React.FC<CinematicHeroProps> = ({ onNavigate }) => {
-  const [searchInput, setSearchInput] = useState('');
-  const setSearchQuery = useCravioStore(s => s.setSearchQuery);
+  const [prompt, setPrompt] = useState('');
+  const [activeCravingChip, setActiveCravingChip] = useState<string | null>(null);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (searchInput.trim()) {
-      setSearchQuery(searchInput);
+    if (!prompt.trim()) {
+      onNavigate('/discover');
+      return;
+    }
+    onNavigate(`/discover?q=${encodeURIComponent(prompt)}`);
+  };
+
+  const handleSelectChip = (cravingId: string | null) => {
+    setActiveCravingChip(cravingId);
+    if (cravingId) {
+      onNavigate(`/discover?craving=${cravingId}`);
+    } else {
       onNavigate('/discover');
     }
   };
 
-  const quickPills = [
-    'Spicy',
-    'Cheesy',
-    'Sweet',
-    'Healthy',
-    'Comfort Food',
-  ];
-
   return (
-    <section className="relative w-full min-h-screen flex flex-col justify-between overflow-hidden bg-cravio-darkBg text-white">
-      {/* Immersive Fullscreen Background Hero Video */}
+    <section className="relative min-h-[90vh] flex flex-col justify-between overflow-hidden bg-cravio-darkBg pt-24 pb-16">
+      {/* Background Video */}
       <div className="absolute inset-0 z-0 overflow-hidden">
         <video
           autoPlay
@@ -37,142 +39,85 @@ export const CinematicHero: React.FC<CinematicHeroProps> = ({ onNavigate }) => {
           loop
           playsInline
           preload="metadata"
-          className="w-full h-full object-cover object-center md:object-center transition-opacity duration-1000"
+          className="w-full h-full object-cover scale-105 filter brightness-75 contrast-110"
           poster="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1920&q=80"
         >
           <source src="/videos/cravio-food-hero.mp4" type="video/mp4" />
-          <source src="https://assets.mixkit.co/videos/preview/mixkit-chef-cooking-food-in-a-pan-43407-large.mp4" type="video/mp4" />
         </video>
 
-        {/* Balanced Dark Cinematic Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-cravio-darkBg via-black/40 to-black/60 pointer-events-none" />
-        <div className="absolute inset-0 bg-black/20 pointer-events-none" />
+        {/* Sophisticated Editorial Gradient Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-t from-cravio-darkBg via-cravio-darkBg/60 to-black/70" />
+        <div className="absolute inset-0 bg-radial-vignette opacity-70 pointer-events-none" />
       </div>
 
-      {/* Top Spacer for Translucent Navbar */}
-      <div className="pt-24 sm:pt-28 md:pt-32" />
-
-      {/* Hero Content Layer */}
-      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 text-center space-y-6 sm:space-y-8 py-8 sm:py-12 my-auto">
+      {/* Hero Central Content */}
+      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8 my-auto">
         
-        {/* Brand Tagline Pill */}
+        {/* Brand Tagline Badge */}
         <motion.div
-          initial={{ opacity: 0, y: -15 }}
+          initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7 }}
-          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-amber-300 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.25em]"
+          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-amber-200 text-xs font-semibold uppercase tracking-widest"
         >
           <Sparkles className="w-3.5 h-3.5 text-cravio-accent animate-pulse" />
-          <span>The Premium Food Marketplace</span>
+          <span>Discover food by craving, mood & moment</span>
         </motion.div>
 
-        {/* Brand Title & Tagline */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, delay: 0.1 }}
-          className="space-y-2 sm:space-y-3"
-        >
-          <h1 className="font-serif text-5xl sm:text-7xl md:text-8xl font-bold tracking-tight uppercase text-white drop-shadow-xl">
-            CRAVIO
+        {/* Headlines */}
+        <div className="space-y-4 max-w-3xl mx-auto">
+          <h1 className="font-serif text-5xl sm:text-7xl lg:text-8xl font-bold tracking-tight text-white leading-none">
+            What are you <span className="italic text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-cravio-cream to-cravio-accent">craving?</span>
           </h1>
-          <p className="font-serif text-2xl sm:text-4xl italic text-amber-200 tracking-wide drop-shadow-md">
-            “DISCOVER YOUR CRAVING.”
+
+          <p className="text-base sm:text-xl text-cravio-mutedLight font-light max-w-xl mx-auto leading-relaxed">
+            Tell CRAVIO what you're in the mood for. We'll find the food that fits.
           </p>
-        </motion.div>
+        </div>
 
-        {/* Editorial Subtitle */}
-        <motion.p
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-          className="max-w-2xl mx-auto text-sm sm:text-base md:text-lg text-cravio-cream/90 font-light leading-relaxed drop-shadow"
-        >
-          “From spontaneous cravings to unforgettable meals, discover the dishes and restaurants worth going to.”
-        </motion.p>
+        {/* AI Craving Input Bar */}
+        <div className="max-w-2xl mx-auto">
+          <form onSubmit={handleSearchSubmit} className="relative">
+            <div className="relative flex items-center bg-cravio-darkCard/90 backdrop-blur-xl border border-white/25 rounded-full p-2 shadow-2xl focus-within:border-cravio-accent focus-within:ring-2 focus-within:ring-cravio-accent/30 transition-all">
+              <div className="flex items-center gap-1.5 px-4 text-xs font-bold text-amber-300 uppercase tracking-widest shrink-0 border-r border-white/15">
+                <Sparkles className="w-4 h-4 text-cravio-accent" />
+                <span>✦ CRAVIO AI</span>
+              </div>
 
-        {/* Action CTAs */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.3 }}
-          className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 pt-2"
-        >
-          <button
-            onClick={() => onNavigate('/discover')}
-            className="w-full sm:w-auto px-8 py-3.5 sm:py-4 rounded-full bg-cravio-accent hover:bg-cravio-accentHover text-white font-bold text-xs sm:text-sm tracking-wider uppercase flex items-center justify-center gap-2.5 shadow-glow hover:scale-105 active:scale-95 transition-all"
-          >
-            <Compass className="w-4 h-4" />
-            <span>Explore Food</span>
-          </button>
-
-          <button
-            onClick={() => onNavigate('/restaurants')}
-            className="w-full sm:w-auto px-8 py-3.5 sm:py-4 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md text-white font-semibold text-xs sm:text-sm tracking-wider uppercase border border-white/20 flex items-center justify-center gap-2.5 hover:scale-105 active:scale-95 transition-all"
-          >
-            <Store className="w-4 h-4 text-amber-300" />
-            <span>Discover Restaurants</span>
-          </button>
-        </motion.div>
-
-        {/* Search Bar */}
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.4 }}
-          className="max-w-2xl mx-auto pt-4 sm:pt-6"
-        >
-          <form onSubmit={handleSearchSubmit} className="relative group">
-            <div className="relative flex items-center bg-cravio-darkBg/80 backdrop-blur-xl border border-white/25 rounded-full p-2 shadow-2xl focus-within:border-cravio-accent transition-all">
-              <Search className="w-5 h-5 text-cravio-mutedLight ml-3 sm:ml-4 shrink-0" />
               <input
                 type="text"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="What are you craving today?"
-                className="w-full bg-transparent px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm text-white placeholder-cravio-mutedLight focus:outline-none"
+                value={prompt}
+                onChange={(e) => setPrompt(e.target.value)}
+                placeholder="“Something spicy and crispy…”"
+                className="w-full bg-transparent px-4 py-3 text-sm sm:text-base text-white placeholder-cravio-mutedLight focus:outline-none"
               />
+
               <button
                 type="submit"
-                className="px-5 sm:px-6 py-2.5 sm:py-3 rounded-full bg-cravio-accent hover:bg-cravio-accentHover text-white text-xs font-bold uppercase tracking-wider transition-colors shadow-md shrink-0"
+                className="px-6 py-3 rounded-full bg-cravio-accent hover:bg-cravio-accentHover text-white font-bold text-xs uppercase tracking-wider flex items-center gap-2 shadow-lg transition-transform active:scale-95 shrink-0"
               >
-                Search
+                <span>Discover</span>
+                <ArrowRight className="w-4 h-4" />
               </button>
             </div>
           </form>
 
-          {/* Quick Craving Pills */}
-          <div className="flex flex-wrap items-center justify-center gap-2 mt-4 text-xs text-cravio-mutedLight">
-            <span className="text-amber-300/90 font-medium text-[11px] sm:text-xs">Quick Cravings:</span>
-            {quickPills.map((pill) => (
-              <button
-                key={pill}
-                onClick={() => {
-                  setSearchQuery(pill);
-                  onNavigate(`/discover?craving=${pill.toLowerCase().replace(/\s+/g, '')}`);
-                }}
-                className="px-3 py-1 rounded-full bg-white/10 hover:bg-cravio-accent hover:text-white transition-all text-[11px] font-medium border border-white/15 backdrop-blur-sm"
-              >
-                {pill}
-              </button>
-            ))}
+          {/* Craving Chips Below Input */}
+          <div className="mt-6">
+            <CravingChips activeCraving={activeCravingChip} onSelectCraving={handleSelectChip} />
           </div>
-        </motion.div>
+        </div>
 
       </div>
 
-      {/* Bottom Scroll Indicator */}
-      <div className="relative z-10 py-4 sm:py-6 text-center flex flex-col items-center space-y-2">
-        <span className="text-[9px] sm:text-[10px] uppercase tracking-[0.3em] font-semibold text-amber-200/80">
-          SCROLL TO DISCOVER
-        </span>
-        <motion.div
-          animate={{ y: [0, 6, 0] }}
-          transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-          className="w-8 h-8 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20 text-white"
+      {/* Bottom Scroll Cue */}
+      <div className="relative z-10 text-center">
+        <button
+          onClick={() => onNavigate('/discover')}
+          className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-cravio-mutedLight hover:text-white transition-colors"
         >
-          <ChevronDown className="w-4 h-4" />
-        </motion.div>
+          <Compass className="w-4 h-4 text-cravio-accent" />
+          <span>Explore All Visual Collections</span>
+        </button>
       </div>
     </section>
   );
