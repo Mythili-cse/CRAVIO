@@ -4,13 +4,25 @@ import { RESTAURANTS, DISHES } from './seedData.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+const HOST = '0.0.0.0';
 
-app.use(cors());
+// Allow configured production origin or open fallback for deployment
+app.use(cors({
+  origin: process.env.CORS_ORIGIN || '*',
+  methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}));
+
 app.use(express.json());
 
 // Health Check
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', service: 'CRAVIO REST API Engine', timestamp: new Date().toISOString() });
+  res.status(200).json({
+    status: 'healthy',
+    service: 'CRAVIO REST API Engine',
+    environment: process.env.NODE_ENV || 'production',
+    timestamp: new Date().toISOString()
+  });
 });
 
 // Restaurants API
@@ -113,6 +125,6 @@ app.post('/api/recommendations', (req, res) => {
   });
 });
 
-app.listen(PORT, () => {
-  console.log(`CRAVIO REST API engine running on http://localhost:${PORT}`);
+app.listen(PORT, HOST, () => {
+  console.log(`CRAVIO REST API engine running on http://${HOST}:${PORT}`);
 });
