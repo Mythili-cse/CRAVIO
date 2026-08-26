@@ -4,7 +4,7 @@
 
 @layer base {
   body {
-    @apply bg-slate-50 text-slate-900 font-sans antialiased scroll-smooth;
+    @apply bg-cravio-bg text-cravio-charcoal font-sans antialiased scroll-smooth;
   }
 }
 
@@ -14,65 +14,34 @@
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #0b0c10;
+  background: #FAF7F2;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d4af37;
+  background: #D8D2C7;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #f3e5ab;
+  background: #E05A2B;
 }
 
-/* Gold Gradient Text Utility */
-.gold-text {
-  background: linear-gradient(135deg, #FFE79A 0%, #D4AF37 45%, #AA771C 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+/* Hide horizontal scrollbars where desired */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
-.gold-gradient-bg {
-  background: linear-gradient(135deg, #D4AF37 0%, #F5D77F 50%, #B8860B 100%);
-}
-
-.gold-border-glow {
-  box-shadow: 0 0 20px rgba(212, 175, 55, 0.35);
-  border: 1px solid rgba(212, 175, 55, 0.5);
-}
-
-.ai-gradient-text {
-  background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 50%, #EC4899 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.glass-card-dark {
-  background: rgba(11, 12, 16, 0.85);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(212, 175, 55, 0.2);
-}
-
-.glass-card-light {
-  background: rgba(255, 255, 255, 0.9);
+/* Glassmorphism subtle utility */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.75);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(212, 175, 55, 0.25);
 }
 
-/* Print stylesheet for digital brochure mode */
-@media print {
-  body {
-    background: white !important;
-    color: black !important;
-  }
-  .no-print {
-    display: none !important;
-  }
-  .print-only {
-    display: block !important;
-  }
-  .page-break {
-    page-break-after: always;
-  }
+.glass-panel-dark {
+  background: rgba(18, 17, 16, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
 }

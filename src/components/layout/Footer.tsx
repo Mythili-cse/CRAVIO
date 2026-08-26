@@ -1,164 +1,129 @@
 import React from 'react';
-import { KiraLogo } from '../common/KiraLogo';
-import { Phone, Mail, ArrowUp, ShieldCheck, Award, Sparkles } from 'lucide-react';
-import { InstagramIcon } from '../common/InstagramIcon';
+import { UtensilsCrossed, ArrowRight, Share2, Globe, Sparkles } from 'lucide-react';
 
 interface FooterProps {
-  onSelectTab: (tab: string) => void;
-  onOpenEnrollment: () => void;
+  onNavigate: (path: string) => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onSelectTab, onOpenEnrollment }) => {
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
+export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   return (
-    <footer className="bg-slate-950 text-slate-300 border-t border-amber-500/20 pt-16 pb-12 relative overflow-hidden">
-      {/* Background AI Ambient Light Glows */}
-      <div className="absolute top-0 left-1/4 w-96 h-96 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-indigo-600/5 rounded-full blur-3xl pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-slate-800">
+    <footer className="bg-cravio-darkBg text-white border-t border-cravio-borderDark/60 pt-16 pb-24 md:pb-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-12 pb-16 border-b border-cravio-borderDark/40">
           
-          {/* Column 1: Brand Info */}
-          <div className="space-y-4">
-            <KiraLogo variant="light" size="lg" />
-            <p className="text-slate-400 text-sm leading-relaxed mt-4">
-              Empowering future creators to build, innovate, and grow with artificial intelligence. From curiosity to creation — build real-world AI applications that make an impact.
+          {/* Brand Col */}
+          <div className="md:col-span-2 space-y-4">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-cravio-accent flex items-center justify-center text-white">
+                <UtensilsCrossed className="w-4 h-4" />
+              </div>
+              <span className="font-serif text-2xl font-bold tracking-widest uppercase">CRAVIO</span>
+            </div>
+
+            <p className="text-cravio-mutedLight text-sm max-w-sm leading-relaxed font-light">
+              “DISCOVER YOUR CRAVING.”
+              <br />
+              A premium marketplace & recommendation platform connecting food lovers to artisanal kitchens, signature dishes, and memorable dining moments.
             </p>
-            <div className="flex items-center gap-2 pt-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900 border border-amber-500/30 text-amber-300 text-xs font-semibold">
-                <Sparkles className="w-3.5 h-3.5" />
-                AI Builder Cohort 2026
-              </span>
+
+            <div className="flex items-center gap-3 pt-2">
+              <a href="#instagram" className="w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-cravio-mutedLight hover:text-cravio-accent hover:border-cravio-accent transition-colors">
+                <Share2 className="w-4 h-4" />
+              </a>
+              <a href="#website" className="w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-cravio-mutedLight hover:text-cravio-accent hover:border-cravio-accent transition-colors">
+                <Globe className="w-4 h-4" />
+              </a>
             </div>
           </div>
 
-          {/* Column 2: Quick Links */}
-          <div className="space-y-4">
-            <h3 className="font-display text-white font-bold text-base tracking-wider uppercase border-l-2 border-amber-400 pl-3">
-              Bootcamp Navigation
-            </h3>
-            <ul className="space-y-2.5 text-sm">
-              {[
-                { id: 'overview', label: 'Bootcamp Overview' },
-                { id: 'curriculum', label: 'What You’ll Learn' },
-                { id: 'journey', label: 'Learning Journey Roadmap' },
-                { id: 'projects', label: 'Capstone Projects' },
-                { id: 'certificate', label: 'Earn Certificate' },
-                { id: 'pricing', label: 'Enrollment Fee (₹309)' },
-              ].map((link) => (
-                <li key={link.id}>
-                  <button
-                    onClick={() => onSelectTab(link.id)}
-                    className="text-slate-400 hover:text-amber-400 transition-colors flex items-center gap-2"
-                  >
-                    <span className="text-amber-500/60 text-xs">›</span>
-                    <span>{link.label}</span>
-                  </button>
-                </li>
-              ))}
+          {/* Quick Links */}
+          <div>
+            <h4 className="font-serif text-lg font-semibold tracking-wide text-amber-100 mb-4">Discovery</h4>
+            <ul className="space-y-2.5 text-sm text-cravio-mutedLight font-light">
+              <li>
+                <button onClick={() => onNavigate('/discover')} className="hover:text-cravio-accent transition-colors">
+                  Trending Dishes
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onNavigate('/restaurants')} className="hover:text-cravio-accent transition-colors">
+                  Restaurants Directory
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onNavigate('/smart-ai')} className="hover:text-cravio-accent transition-colors flex items-center gap-1">
+                  <Sparkles className="w-3 h-3 text-amber-400" />
+                  AI Craving Engine
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onNavigate('/favorites')} className="hover:text-cravio-accent transition-colors">
+                  Saved Favorites
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          {/* Occasions */}
+          <div>
+            <h4 className="font-serif text-lg font-semibold tracking-wide text-amber-100 mb-4">Occasions</h4>
+            <ul className="space-y-2.5 text-sm text-cravio-mutedLight font-light">
+              <li>
+                <button onClick={() => onNavigate('/discover?occasion=date-night')} className="hover:text-cravio-accent transition-colors">
+                  Date Night Picks
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onNavigate('/discover?occasion=weekend-brunch')} className="hover:text-cravio-accent transition-colors">
+                  Weekend Brunch
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onNavigate('/discover?occasion=late-night')} className="hover:text-cravio-accent transition-colors">
+                  Late Night Cravings
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onNavigate('/discover?occasion=celebration')} className="hover:text-cravio-accent transition-colors">
+                  Celebrations
+                </button>
+              </li>
             </ul>
           </div>
 
-          {/* Column 3: Key Highlights */}
-          <div className="space-y-4">
-            <h3 className="font-display text-white font-bold text-base tracking-wider uppercase border-l-2 border-amber-400 pl-3">
-              Why Join Us
-            </h3>
-            <ul className="space-y-3 text-sm">
-              <li className="flex items-start gap-2.5">
-                <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                <span className="text-slate-300">Beginner Friendly & Hands-On Learning</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Award className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                <span className="text-slate-300">Verified Certificate of Completion</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Sparkles className="w-4 h-4 text-indigo-400 shrink-0 mt-0.5" />
-                <span className="text-slate-300">Build 4 Real-World GenAI & ML Apps</span>
-              </li>
-            </ul>
-
-            <div className="pt-2">
-              <button
-                onClick={onOpenEnrollment}
-                className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 hover:scale-[1.02] transition-all"
-              >
-                RESERVE YOUR SEAT — ONLY ₹309
-              </button>
-            </div>
+          {/* Newsletter */}
+          <div>
+            <h4 className="font-serif text-lg font-semibold tracking-wide text-amber-100 mb-4">Culinary Digest</h4>
+            <p className="text-xs text-cravio-mutedLight mb-3 leading-relaxed font-light">
+              Get secret chef pop-ups, tasting menus, and curated discoveries in your inbox.
+            </p>
+            <form onSubmit={(e) => { e.preventDefault(); alert('Subscribed to CRAVIO Culinary Digest!'); }} className="space-y-2">
+              <div className="relative">
+                <input
+                  type="email"
+                  placeholder="Enter your email"
+                  required
+                  className="w-full bg-white/5 border border-cravio-borderDark rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-cravio-mutedLight focus:outline-none focus:border-cravio-accent transition-colors"
+                />
+                <button
+                  type="submit"
+                  className="absolute right-1.5 top-1.5 bottom-1.5 px-3 rounded-lg bg-cravio-accent text-white hover:bg-cravio-accentHover transition-colors flex items-center justify-center"
+                >
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </form>
           </div>
 
-          {/* Column 4: Contact & Social Info */}
-          <div className="space-y-4">
-            <h3 className="font-display text-white font-bold text-base tracking-wider uppercase border-l-2 border-amber-400 pl-3">
-              Connect With Us
-            </h3>
-            <div className="space-y-3 text-sm">
-              <a
-                href="tel:7695924618"
-                className="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-800 hover:border-amber-500/40 text-slate-200 hover:text-amber-300 transition-all"
-              >
-                <div className="w-8 h-8 rounded-lg bg-amber-400/10 flex items-center justify-center text-amber-400">
-                  <Phone className="w-4 h-4" />
-                </div>
-                <div>
-                  <div className="text-[11px] text-slate-400 uppercase font-semibold">Phone Support</div>
-                  <div className="font-bold text-sm">7695924618</div>
-                </div>
-              </a>
-
-              <a
-                href="mailto:officialkirastudio@gmail.com"
-                className="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-800 hover:border-amber-500/40 text-slate-200 hover:text-amber-300 transition-all"
-              >
-                <div className="w-8 h-8 rounded-lg bg-indigo-500/10 flex items-center justify-center text-indigo-400">
-                  <Mail className="w-4 h-4" />
-                </div>
-                <div>
-                  <div className="text-[11px] text-slate-400 uppercase font-semibold">Official Email</div>
-                  <div className="font-bold text-xs truncate max-w-[180px]">officialkirastudio@gmail.com</div>
-                </div>
-              </a>
-
-              <a
-                href="https://instagram.com/kiraofficialstudio"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-800 hover:border-amber-500/40 text-slate-200 hover:text-amber-300 transition-all"
-              >
-                <div className="w-8 h-8 rounded-lg bg-pink-500/10 flex items-center justify-center text-pink-400">
-                  <InstagramIcon className="w-4 h-4" />
-                </div>
-                <div>
-                  <div className="text-[11px] text-slate-400 uppercase font-semibold">Instagram</div>
-                  <div className="font-bold text-sm">kiraofficialstudio</div>
-                </div>
-              </a>
-            </div>
-          </div>
         </div>
 
-        {/* Bottom copyright bar */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-          <div>
-            © {new Date().getFullYear()} <span className="text-amber-400 font-bold">KIRA STUDIO</span>. All rights reserved. Learn • Build • Earn • Grow.
-          </div>
-
-          <div className="flex items-center gap-6">
-            <span>Terms of Service</span>
-            <span>Privacy Policy</span>
-            <button
-              onClick={scrollToTop}
-              className="flex items-center gap-1 text-amber-400 hover:text-amber-300 font-semibold transition-colors"
-            >
-              <span>Back to top</span>
-              <ArrowUp className="w-3.5 h-3.5" />
-            </button>
+        {/* Bottom Bar */}
+        <div className="pt-8 flex flex-col md:flex-row items-center justify-between text-xs text-cravio-mutedLight gap-4">
+          <p>© {new Date().getFullYear()} CRAVIO Technologies Inc. All rights reserved.</p>
+          <div className="flex items-center gap-6 font-light">
+            <a href="#privacy" className="hover:text-white transition-colors">Privacy Policy</a>
+            <a href="#terms" className="hover:text-white transition-colors">Terms of Service</a>
+            <a href="#contact" className="hover:text-white transition-colors">Partner With Us</a>
           </div>
         </div>
       </div>
